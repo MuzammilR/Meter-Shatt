@@ -1,5 +1,5 @@
 const configuredApiUrl = document.querySelector('meta[name="api-base-url"]')?.content.trim();
-const API_URL = configuredApiUrl ?? "http://127.0.0.1:8000";
+const API_URL = configuredApiUrl ?? ""; // "" = same server that serves this page
 const MAX_SCORE = 10; // gauge scale; change if your model uses a different range
 const CIRCUMFERENCE = 2 * Math.PI * 54;
 
@@ -32,7 +32,7 @@ const CHOICES = ["gender", "academic_level", "most_used_platform", "purpose_of_u
 async function checkApi() {
   const el = $("status");
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
   try {
     const res = await fetch(`${API_URL}/`, {
       mode: "cors",
@@ -160,7 +160,7 @@ function setLoading(on) {
     result.style.removeProperty("--tone");
     $("score").textContent = "…";
     $("resultTitle").textContent = "Analysing profile";
-    $("resultText").textContent = "Sending the answers to the model.";
+    $("resultText").textContent = "Sending the answers to the model. The first request after a break can take up to a minute.";
   }
 }
 
@@ -186,7 +186,7 @@ function showResult(score) {
     const pct = Math.min(Math.max(score / MAX_SCORE, 0), 1);
     arc.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
   }));
-  countUp($("score"), rounded);
+  countUp($("score"), score);
 
   if (window.matchMedia("(max-width: 960px)").matches) {
     result.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -197,7 +197,7 @@ function countUp(el, target) {
   const start = performance.now(), dur = 800;
   (function tick(now) {
     const t = Math.min((now - start) / dur, 1);
-    el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+    el.textContent = (target * (1 - Math.pow(1 - t, 3))).toFixed(1);
     if (t < 1) requestAnimationFrame(tick);
   })(start);
 }
@@ -231,7 +231,7 @@ form.addEventListener("submit", async (e) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(90000), // free hosting can take ~1 min to wake up
     });
 
     let body = null;
@@ -246,6 +246,7 @@ form.addEventListener("submit", async (e) => {
     const score = body?.predicted_Mental_Health_Score;
     if (typeof score !== "number") throw new Error("Unexpected response from the API.");
     showResult(score);
+    setTimeout(openQuiz, 2500); // wait for the gauge animation
   } catch (err) {
     console.error("Prediction request failed:", err);
     resetResult();
@@ -279,3 +280,40 @@ $("resetBtn").addEventListener("click", () => {
 
 checkApi();
 setInterval(checkApi, 15000);
+/* ---------- Quick question popup ---------- */
+const quiz = $("quiz");
+const memeVideo = $("memeVideo");
+
+function openQuiz() {
+  const gender = form.elements.gender.value;
+  $("quizTitle").textContent = gender === "Female"
+    ? "Do you have a boyfriend?"
+    : "Do you have a girlfriend?";
+  $("quizActions").hidden = false;
+  $("quizMeme").hidden = true;
+  quiz.hidden = false;
+}
+
+function showMeme(src, text) {
+  $("quizActions").hidden = true;
+  $("memeText").textContent = text;
+  $("quizMeme").hidden = false;
+  memeVideo.src = src;
+  memeVideo.currentTime = 0;
+  memeVideo.play().catch((err) => console.warn("Video could not play:", err));
+}
+
+function closeQuiz() {
+  memeVideo.pause();
+  memeVideo.removeAttribute("src");
+  memeVideo.load();
+  quiz.hidden = true;
+}
+
+$("quizNo").addEventListener("click", () =>
+  showMeme("memes/cat-laugh.mp4", "Hahaha 😹"));
+$("quizYes").addEventListener("click", () =>
+  showMeme("memes/munna.mp4", "Padhai likhai pe dhyan do, IAS-YAS bano! 📚"));
+$("quizClose").addEventListener("click", closeQuiz);
+quiz.addEventListener("click", (e) => { if (e.target === quiz) closeQuiz(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !quiz.hidden) closeQuiz(); });

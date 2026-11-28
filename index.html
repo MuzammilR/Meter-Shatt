@@ -202,6 +202,23 @@
     </main>
   </div>
 
+  <!-- Quick question popup -->
+  <div class="quiz-overlay" id="quiz" hidden>
+    <div class="quiz-card" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+      <p class="quiz-tag">Quick question 👀</p>
+      <h3 id="quizTitle">Do you have a girlfriend?</h3>
+      <div class="quiz-actions" id="quizActions">
+        <button type="button" class="btn primary" id="quizYes">Yes</button>
+        <button type="button" class="btn ghost" id="quizNo">No</button>
+      </div>
+      <div class="quiz-meme" id="quizMeme" hidden>
+        <video id="memeVideo" playsinline></video>
+        <p id="memeText"></p>
+        <button type="button" class="btn ghost" id="quizClose">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>

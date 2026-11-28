@@ -466,3 +466,26 @@ input:focus-visible, select:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .result[data-state="done"] { animation: none; }
 }
+/* ---------- Quick question popup ---------- */
+.quiz-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center; padding: 1rem;
+  background: rgba(20, 18, 40, 0.55);
+  backdrop-filter: blur(4px);
+  animation: fade 0.2s ease;
+}
+.quiz-overlay[hidden], .quiz-actions[hidden], .quiz-meme[hidden] { display: none; }
+.quiz-card {
+  width: min(420px, 100%);
+  background: var(--surface); color: var(--ink);
+  border-radius: 22px; padding: 1.6rem; text-align: center;
+  box-shadow: var(--shadow-panel);
+  animation: pop 0.35s ease;
+}
+.quiz-tag { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 0.06em; }
+.quiz-card h3 { margin: 0.4rem 0 1.2rem; font-size: 1.4rem; letter-spacing: -0.02em; }
+.quiz-actions { display: flex; gap: 0.75rem; }
+.quiz-actions .btn { flex: 1; }
+.quiz-meme video { width: 100%; max-height: 300px; border-radius: 14px; background: #000; }
+.quiz-meme p { font-weight: 700; font-size: 1.05rem; margin: 0.8rem 0 1rem; }
+@keyframes fade { from { opacity: 0; } }
