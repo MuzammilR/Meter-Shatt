@@ -34,7 +34,7 @@ async function checkApi() {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(`${API_URL}/`, {
+    const res = await fetch(`${API_URL}/health`, {
       mode: "cors",
       signal: controller.signal,
     });
