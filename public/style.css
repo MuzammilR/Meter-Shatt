@@ -16,21 +16,7 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1a1f;
-    --surface: #14262d;
-    --ink: #e6f0f2;
-    --muted: #93aab2;
-    --line: #28404a;
-    --brand: #4fc3c8;
-    --brand-dark: #7fdadd;
-    --brand-soft: #173a40;
-    --danger: #ff8a80;
-    --danger-soft: #3a1d1b;
-    color-scheme: dark;
-  }
-}
+
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
