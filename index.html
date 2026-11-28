@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Mental Health Score Predictor</title>
+  <meta name="api-base-url" content="http://127.0.0.1:8000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+
+    <aside class="side">
+      <div class="side-inner">
+        <p class="status" id="status" data-state="checking">
+          <span class="dot"></span><span id="statusText">Checking API…</span>
+        </p>
+        <h1>Student mental health score predictor</h1>
+        <p class="lead">Enter a student's profile and daily habits. The model estimates a mental health score from social media use, sleep, stress and study patterns.</p>
+
+        <div class="wellness-visual" aria-hidden="true">
+          <span class="visual-spark spark-one"></span>
+          <span class="visual-spark spark-two"></span>
+          <svg viewBox="0 0 420 220" role="presentation" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="scene" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="var(--art-lavender)"/>
+                <stop offset="1" stop-color="var(--art-mint)"/>
+              </linearGradient>
+              <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="var(--brand)"/>
+                <stop offset="1" stop-color="var(--brand-dark)"/>
+              </linearGradient>
+            </defs>
+            <rect x="15" y="12" width="390" height="196" rx="32" fill="url(#scene)"/>
+            <circle cx="326" cy="62" r="28" fill="var(--art-sun)"/>
+            <path d="M39 158c40-37 75-36 113 0 32-30 66-30 99 0 30-26 67-25 109 0v32H39z" fill="var(--art-hill)"/>
+            <path d="M92 177h235" stroke="var(--surface)" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+            <path d="M196 124c-4-31 9-51 30-55 22-4 39 13 40 36 1 12-4 22-12 29l8 17-55 3 1-19c-7-2-11-6-12-11z" fill="var(--art-skin)"/>
+            <path d="M193 108c-6-30 9-53 34-57 19-3 33 8 39 25-10-6-19-8-28-4-8 5-14 17-18 34-6-8-15-8-27 2z" fill="var(--ink)"/>
+            <path d="M172 196c1-38 19-62 48-65l27-2c31 3 49 29 50 67z" fill="url(#shirt)"/>
+            <path d="M174 160c-20-7-35-18-48-36l12-10c16 13 31 19 48 22" fill="none" stroke="var(--art-skin)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M279 147c19 7 31 18 42 34" fill="none" stroke="var(--art-skin)" stroke-width="12" stroke-linecap="round"/>
+            <rect x="227" y="151" width="65" height="44" rx="8" fill="var(--surface)" transform="rotate(-7 227 151)"/>
+            <path d="M239 165h36M237 176h26" stroke="var(--art-line)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M63 187c0-18 7-28 18-28 12 0 18 10 18 28M73 159c-11-16-3-26 7-28 10 8 10 18-7 28zm17-4c1-17 10-22 19-18 3 11-4 18-19 18z" fill="var(--art-leaf)"/>
+            <path d="M349 184c0-15 6-24 15-24 10 0 15 9 15 24m-22-24c-9-12-2-20 6-22 8 6 8 14-6 22zm14-3c1-13 8-17 15-14 2 9-3 14-15 14z" fill="var(--art-leaf)"/>
+            <path d="m124 49 4 10 10 4-10 4-4 10-4-10-10-4 10-4zm205 75 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="var(--surface)" opacity=".9"/>
+          </svg>
+          <span class="visual-caption">Small habits. Better balance.</span>
+        </div>
+
+        <section class="result" id="result" aria-live="polite" data-state="idle">
+          <div class="gauge">
+            <svg viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="track" cx="70" cy="70" r="54"/>
+              <circle class="arc" id="arc" cx="70" cy="70" r="54"/>
+            </svg>
+            <div class="gauge-center">
+              <span class="score" id="score">–</span>
+              <span class="of">out of 10</span>
+            </div>
+          </div>
+          <div class="result-copy">
+            <h2 id="resultTitle">No prediction yet</h2>
+            <p id="resultText">Fill in the form and select <strong>Predict score</strong> to see the result here.</p>
+          </div>
+        </section>
+
+        <p class="note">This is a statistical estimate for learning purposes, not a diagnosis. If you are worried about someone's wellbeing, talk to a qualified professional.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="banner" id="banner" role="alert" hidden>
+        <strong id="bannerTitle"></strong>
+        <ul id="bannerList"></ul>
+      </div>
+
+      <form id="form" novalidate>
+
+        <fieldset>
+          <legend>About the student</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="age">Age</label>
+              <input type="number" id="age" name="age" min="11" max="100" step="1" placeholder="e.g. 20" required>
+              <small>Between 11 and 100</small>
+              <span class="err" data-for="age"></span>
+            </div>
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="">Select…</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+              <span class="err" data-for="gender"></span>
+            </div>
+            <div class="field">
+              <label for="country">Country</label>
+              <input type="text" id="country" name="country" list="countries" placeholder="e.g. India" autocomplete="off" required>
+              <datalist id="countries">
+                <option>India</option><option>USA</option><option>Canada</option><option>Australia</option>
+                <option>UK</option><option>Germany</option><option>Mexico</option><option>Turkey</option><option>France</option>
+              </datalist>
+              <span class="err" data-for="country"></span>
+            </div>
+            <div class="field">
+              <label for="academic_level">Academic level</label>
+              <select id="academic_level" name="academic_level" required>
+                <option value="">Select…</option>
+                <option>High School</option>
+                <option>Undergraduate</option>
+                <option>Graduate</option>
+              </select>
+              <span class="err" data-for="academic_level"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Social media use</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="most_used_platform">Most used platform</label>
+              <select id="most_used_platform" name="most_used_platform" required>
+                <option value="">Select…</option>
+                <option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option>
+                <option>Snapchat</option><option>Twitter</option><option>LinkedIn</option><option>WhatsApp</option>
+                <option>WeChat</option><option>LINE</option><option>KakaoTalk</option><option>VKontakte</option>
+              </select>
+              <span class="err" data-for="most_used_platform"></span>
+            </div>
+            <div class="field">
+              <label for="purpose_of_use">Main purpose</label>
+              <select id="purpose_of_use" name="purpose_of_use" required>
+                <option value="">Select…</option>
+                <option>Entertainment</option>
+                <option>Education</option>
+                <option>Networking</option>
+                <option>News</option>
+              </select>
+              <span class="err" data-for="purpose_of_use"></span>
+            </div>
+            <div class="field">
+              <label for="avg_daily_usage_hours">Daily usage (hours)</label>
+              <input type="number" id="avg_daily_usage_hours" name="avg_daily_usage_hours" min="0" max="24" step="0.1" placeholder="e.g. 4.5" required>
+              <span class="err" data-for="avg_daily_usage_hours"></span>
+            </div>
+            <div class="field">
+              <label for="daily_unlocks">Phone unlocks per day</label>
+              <input type="number" id="daily_unlocks" name="daily_unlocks" min="0" step="1" placeholder="e.g. 60" required>
+              <span class="err" data-for="daily_unlocks"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Daily routine</legend>
+          <div class="grid three">
+            <div class="field">
+              <label for="study_hours">Study (hours)</label>
+              <input type="number" id="study_hours" name="study_hours" min="0" max="24" step="0.1" placeholder="e.g. 3" required>
+              <span class="err" data-for="study_hours"></span>
+            </div>
+            <div class="field">
+              <label for="physical_activity_hours">Physical activity (hours)</label>
+              <input type="number" id="physical_activity_hours" name="physical_activity_hours" min="0" max="24" step="0.1" placeholder="e.g. 1" required>
+              <span class="err" data-for="physical_activity_hours"></span>
+            </div>
+            <div class="field">
+              <label for="sleep_hours_per_night">Sleep per night (hours)</label>
+              <input type="number" id="sleep_hours_per_night" name="sleep_hours_per_night" min="0" max="24" step="0.1" placeholder="e.g. 7" required>
+              <span class="err" data-for="sleep_hours_per_night"></span>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:1.25rem">
+            <span class="label" id="stressLabel">Stress level</span>
+            <div class="seg" role="radiogroup" aria-labelledby="stressLabel">
+              <label><input type="radio" name="stress_level" value="Low"><span>Low</span></label>
+              <label><input type="radio" name="stress_level" value="Medium"><span>Medium</span></label>
+              <label><input type="radio" name="stress_level" value="High"><span>High</span></label>
+              <label><input type="radio" name="stress_level" value="Very High"><span>Very High</span></label>
+            </div>
+            <span class="err" data-for="stress_level"></span>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="submitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Predict score</span>
+          </button>
+          <button type="button" class="btn ghost" id="resetBtn">Clear form</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
